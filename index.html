@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>XOX Ultimate</title>
 
 <!-- ICON -->
@@ -21,6 +21,7 @@ body{
 .screen{
  display:none;
  height:100%;
+ min-height:100vh;
  justify-content:center;
  align-items:center;
 }
@@ -30,7 +31,8 @@ body{
  background:rgba(0,0,0,.5);
  padding:30px;
  border-radius:22px;
- width:340px;
+ width:90%;
+ max-width:360px;
  text-align:center;
  box-shadow:0 0 30px rgba(99,102,241,.3);
  animation:fade .5s;
@@ -181,12 +183,15 @@ function chooseMode(m){
 }
 
 function startAI(l){
- level=l; size=3;
+ mode="ai";
+ level=l;
+ size=3;
  gameTitle.innerText=`VS AI (${l.toUpperCase()})`;
  startGame();
 }
 
 function startOnline(s){
+ mode="online";
  size=s;
  gameTitle.innerText=`ONLINE ${s} x ${s}`;
  startGame();
