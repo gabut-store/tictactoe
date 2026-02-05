@@ -150,6 +150,12 @@ body{
 </div>
 
 <script>
+ const boardEl = document.getElementById("board");
+const options = document.getElementById("options");
+const optionTitle = document.getElementById("optionTitle");
+const gameTitle = document.getElementById("gameTitle");
+const status = document.getElementById("status");
+const notif = document.getElementById("notif");
 let mode="", level="", size=3;
 let board=[], current="X", gameOver=false;
 
@@ -198,8 +204,8 @@ function startOnline(s){
 }
 
 function startGame(){
- resetGame();
  createBoard();
+ resetGame();
  switchScreen(2,3);
 }
 
@@ -261,11 +267,11 @@ function botMove(){
 }
 
 function resetGame(){
- board.fill("");
- [...boardEl.children].forEach(c=>c.innerText="");
- current="X";
- gameOver=false;
- status.innerText="Giliran X";
+ board = Array(size * size).fill("");
+ [...boardEl.children].forEach(c => c.innerText = "");
+ current = "X";
+ gameOver = false;
+ status.innerText = "Giliran X";
 }
 
 function showNotif(text){
