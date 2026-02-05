@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>XOX Ultimate</title>
+
+<!-- ICON -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:'Poppins',sans-serif;
+ background:radial-gradient(circle at top,#1e1b4b,#020617);
+ color:white;
+ height:100vh;
+ overflow:hidden;
+}
+
+.screen{
+ display:none;
+ height:100%;
+ justify-content:center;
+ align-items:center;
+}
+.active{display:flex}
+
+.card{
+ background:rgba(0,0,0,.5);
+ padding:30px;
+ border-radius:22px;
+ width:340px;
+ text-align:center;
+ box-shadow:0 0 30px rgba(99,102,241,.3);
+ animation:fade .5s;
+}
+
+@keyframes fade{
+ from{opacity:0;transform:scale(.95)}
+ to{opacity:1;transform:scale(1)}
+}
+
+.logo{
+ font-size:42px;
+ font-weight:600;
+ margin-bottom:10px;
+}
+.logo span{color:#22c55e}
+
+.sub{font-size:14px;opacity:.8}
+
+.menu-btn{
+ width:100%;
+ padding:14px;
+ margin:10px 0;
+ border:none;
+ border-radius:14px;
+ font-size:16px;
+ cursor:pointer;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:10px;
+ transition:.2s;
+}
+
+.ai{background:#22c55e;color:black}
+.online{background:#38bdf8;color:black}
+.option{background:#312e81}
+.back{background:#f43f5e}
+
+.menu-btn:hover{transform:scale(1.05)}
+
+.board{
+ display:grid;
+ gap:6px;
+ margin:15px 0;
+}
+
+.cell{
+ background:#0f172a;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ font-size:28px;
+ border-radius:10px;
+ cursor:pointer;
+ transition:.2s;
+}
+.cell:hover{background:#1e293b}
+
+#notif{
+ position:fixed;
+ top:20px;
+ left:50%;
+ transform:translateX(-50%);
+ background:#22c55e;
+ color:black;
+ padding:12px 24px;
+ border-radius:14px;
+ display:none;
+ box-shadow:0 0 20px rgba(34,197,94,.6);
+}
+</style>
+</head>
+<body>
+
+<div id="notif"></div>
+
+<!-- ===== SCREEN 1 : MODE ===== -->
+<div id="screen1" class="screen active">
+ <div class="card">
+  <div class="logo">X<span>OX</span></div>
+  <p class="sub">Pilih Mode Permainan</p>
+
+  <button class="menu-btn ai" onclick="chooseMode('ai')">
+    🤖 VS AI
+  </button>
+
+  <button class="menu-btn online" onclick="chooseMode('online')">
+    🌐 Multiplayer Online
+  </button>
+ </div>
+</div>
+
+<!-- ===== SCREEN 2 : OPTION ===== -->
+<div id="screen2" class="screen">
+ <div class="card">
+  <h2 id="optionTitle"></h2>
+
+  <div id="options"></div>
+
+  <button class="menu-btn back" onclick="switchScreen(2,1)">⬅ Kembali</button>
+ </div>
+</div>
+
+<!-- ===== SCREEN 3 : GAME ===== -->
+<div id="screen3" class="screen">
+ <div class="card">
+  <h2 id="gameTitle"></h2>
+  <p id="status">Giliran X</p>
+
+  <div id="board" class="board"></div>
+
+  <button class="menu-btn back" onclick="switchScreen(3,1)">⬅ Menu Utama</button>
+ </div>
+</div>
+
+<script>
+let mode="", level="", size=3;
+let board=[], current="X", gameOver=false;
+
+function switchScreen(a,b){
+ document.getElementById("screen"+a).classList.remove("active");
+ document.getElementById("screen"+b).classList.add("active");
+}
+
+function chooseMode(m){
+ mode=m;
+ options.innerHTML="";
+ if(m==="ai"){
+  optionTitle.innerText="Pilih Kesulitan AI";
+  ["easy","medium","hard"].forEach(l=>{
+   options.innerHTML+=`
+    <button class="menu-btn option" onclick="startAI('${l}')">
+     🤖 ${l.toUpperCase()}
+    </button>`;
+  });
+ }
+ else{
+  optionTitle.innerText="Pilih Ukuran Papan";
+  [3,6,9].forEach(s=>{
+   options.innerHTML+=`
+    <button class="menu-btn option" onclick="startOnline(${s})">
+     🧩 ${s} x ${s}
+    </button>`;
+  });
+ }
+ switchScreen(1,2);
+}
+
+function startAI(l){
+ level=l; size=3;
+ gameTitle.innerText=`VS AI (${l.toUpperCase()})`;
+ startGame();
+}
+
+function startOnline(s){
+ size=s;
+ gameTitle.innerText=`ONLINE ${s} x ${s}`;
+ startGame();
+}
+
+function startGame(){
+ resetGame();
+ createBoard();
+ switchScreen(2,3);
+}
+
+function createBoard(){
+ board=Array(size*size).fill("");
+ boardEl.innerHTML="";
+ boardEl.style.gridTemplateColumns=`repeat(${size},1fr)`;
+ let cellSize=260/size;
+
+ board.forEach((_,i)=>{
+  let c=document.createElement("div");
+  c.className="cell";
+  c.style.height=cellSize+"px";
+  c.onclick=()=>play(i);
+  boardEl.appendChild(c);
+ });
+}
+
+function play(i){
+ if(board[i]||gameOver)return;
+ board[i]=current;
+ boardEl.children[i].innerText=current;
+
+ if(checkWin()){
+  showNotif(current+" MENANG!");
+  gameOver=true;
+  setTimeout(resetGame,1400);
+  return;
+ }
+
+ if(!board.includes("")){
+  showNotif("SERI!");
+  gameOver=true;
+  setTimeout(resetGame,1400);
+  return;
+ }
+
+ current=current==="X"?"O":"X";
+ status.innerText="Giliran "+current;
+
+ if(mode==="ai" && current==="O") setTimeout(botMove,400);
+}
+
+function checkWin(){
+ const winLen=size===3?3:4;
+ for(let r=0;r<size;r++)
+  for(let c=0;c<=size-winLen;c++)
+   if([...Array(winLen).keys()].every(i=>board[r*size+c+i]===current)) return true;
+ for(let c=0;c<size;c++)
+  for(let r=0;r<=size-winLen;r++)
+   if([...Array(winLen).keys()].every(i=>board[(r+i)*size+c]===current)) return true;
+ return false;
+}
+
+function botMove(){
+ let empty=board.map((v,i)=>v===""?i:null).filter(v=>v!==null);
+ let move = empty[Math.floor(Math.random()*empty.length)];
+ play(move);
+}
+
+function resetGame(){
+ board.fill("");
+ [...boardEl.children].forEach(c=>c.innerText="");
+ current="X";
+ gameOver=false;
+ status.innerText="Giliran X";
+}
+
+function showNotif(text){
+ notif.innerText=text;
+ notif.style.display="block";
+ setTimeout(()=>notif.style.display="none",1200);
+}
+</script>
+
+</body>
+</html>
